@@ -38,7 +38,7 @@ const Ctx = createContext<StoreValue | null>(null);
 export const useStore = () => { const v = useContext(Ctx); if (!v) throw new Error('StoreProvider ausente'); return v; };
 
 const LS_USER = 'flux.user';
-const isDemo = () => new URLSearchParams(location.search).has('demo');
+const isDemo = () => import.meta.env.VITE_FORCE_DEMO === '1' || new URLSearchParams(location.search).has('demo');
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const mode: Mode = isDemo() ? 'demo' : auth.googleConfigured() ? 'google' : 'local';
