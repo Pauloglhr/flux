@@ -7,7 +7,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { StoreProvider, useStore } from './data/store';
 import { PrefsProvider, usePrefs } from './ui/prefs';
 import { Logo, Sheet, ToastProvider, useToast } from './ui/kit';
-import { go, useRoute, type Route } from './ui/router';
+import { go, supportsViewTransitions, useRoute, type Route } from './ui/router';
 import { addMonthsYM, monthLabel, ym } from './core/dates';
 import type { EnvView, Transaction } from './core/types';
 import { hasPin } from './data/pin';
@@ -126,7 +126,7 @@ function Shell({ onLock }: { onLock: () => void }) {
           </div>
         </header>
 
-        <main id="conteudo" className="content" tabIndex={-1}>
+        <main id="conteudo" key={supportsViewTransitions ? undefined : route} className={`content ${supportsViewTransitions ? '' : 'page-enter'}`} tabIndex={-1}>
           {route === 'inicio' && <Dashboard onAdd={openNew} onEdit={openEdit} />}
           {route === 'transacoes' && <Transactions key={params.toString()} params={params} onEdit={openEdit} />}
           {route === 'contas' && <Accounts key={params.toString()} params={params} onEdit={openEdit} />}

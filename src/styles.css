@@ -385,3 +385,39 @@ button.kpi:hover { border-color: var(--line-strong); }
 @media (max-width: 380px) {
   .month-l { font-size: 12.5px; }
 }
+
+/* =========================================================== transições entre módulos */
+/* Só o conteúdo anima; barra lateral, cabeçalho e navegação inferior ficam parados. */
+.content { view-transition-name: conteudo; }
+.topbar { view-transition-name: topo; }
+.bottomnav { view-transition-name: navegacao; }
+.sidebar { view-transition-name: lateral; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(topo), ::view-transition-group(navegacao), ::view-transition-group(lateral) { animation-duration: 0s; }
+::view-transition-old(topo), ::view-transition-new(topo) { animation-duration: 160ms; }
+
+/* Desktop: fade com leve subida */
+::view-transition-group(conteudo) { animation-duration: 240ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(conteudo) { animation: vt-out 140ms ease-in both; }
+::view-transition-new(conteudo) { animation: vt-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Mobile: deslize lateral conforme a ordem da navegação inferior */
+@media (max-width: 900px) {
+  ::view-transition-old(conteudo) { animation: vt-slide-out-left 170ms cubic-bezier(.4, 0, 1, 1) both; }
+  ::view-transition-new(conteudo) { animation: vt-slide-in-right 280ms cubic-bezier(.2, .8, .2, 1) both; }
+  [data-nav-dir='back']::view-transition-old(conteudo) { animation-name: vt-slide-out-right; }
+  [data-nav-dir='back']::view-transition-new(conteudo) { animation-name: vt-slide-in-left; }
+}
+@keyframes vt-slide-out-left { to { opacity: 0; transform: translateX(-20%); } }
+@keyframes vt-slide-out-right { to { opacity: 0; transform: translateX(20%); } }
+@keyframes vt-slide-in-right { from { opacity: 0; transform: translateX(20%); } }
+@keyframes vt-slide-in-left { from { opacity: 0; transform: translateX(-20%); } }
+
+/* Fallback (Firefox e navegadores sem View Transitions) */
+.page-enter { animation: vt-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
