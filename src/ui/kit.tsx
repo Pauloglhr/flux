@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { formatBRL, type Cents } from '../core/money';
 import { usePrefs } from './prefs';
 
@@ -77,7 +78,7 @@ export function Bar({ value, max, tone = 'lime', label }: { value: number; max: 
 
 /* --------------------------------------------- painel inferior / modal */
 
-export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef<Element | null>(null);
   useEffect(() => {
@@ -100,9 +101,11 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; (last.current as HTMLElement | null)?.focus?.(); };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Portal no <body>: o painel fica acima de tudo, mesmo quando aberto de dentro do conteúdo
+  // (que tem view-transition-name e por isso forma uma camada própria).
+  return createPortal(
     <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+      <div className={`sheet ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <div className="sheet-h">
           <h3>{title}</h3>
           <button className="icon-btn sheet-x" onClick={onClose} aria-label="Fechar"><X size={18} /></button>
@@ -110,7 +113,8 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
         <div className="sheet-b">{children}</div>
         {footer && <div className="sheet-f">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

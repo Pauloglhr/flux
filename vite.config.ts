@@ -30,7 +30,8 @@ export default defineConfig({
       },
       workbox: {
         // Só o app shell entra no cache. Respostas do Google (dados financeiros) nunca são cacheadas pelo SW.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // worker do pdf.js (~1 MB) fica disponível offline
         navigateFallback: 'index.html',
         runtimeCaching: [],
       },

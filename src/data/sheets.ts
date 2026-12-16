@@ -137,6 +137,35 @@ export class SheetsClient {
     return { written, conflicts };
   }
 
+  /**
+   * Migração versionada do esquema. Antes de qualquer mudança, cria uma cópia de segurança no Drive.
+   * Só ACRESCENTA: abas que faltam e colunas novas no fim do cabeçalho. Nenhum dado existente é alterado.
+   */
+  async ensureSchema(): Promise<{ migrated: boolean; from: number; backupId?: string }> {
+    const meta = await this.call<{ values?: unknown[][] }>(`${API}/${this.id}/values/${encodeURIComponent(`${META_TAB}!A:B`)}`);
+    const rows = meta.values ?? [];
+    const vRow = rows.findIndex((r) => r[0] === 'schemaVersion');
+    const from = vRow >= 0 ? Number(rows[vRow][1] ?? 0) : 0;
+    if (from >= SCHEMA_VERSION) return { migrated: false, from };
+
+    const backupId = await this.backup();
+    const info = await this.call<{ sheets: { properties: { title: string } }[] }>(`${API}/${this.id}?fields=sheets.properties.title`);
+    const existing = new Set(info.sheets.map((x) => x.properties.title));
+    const missing = ENTITIES.map((e) => SCHEMA[e].tab).filter((t) => !existing.has(t));
+    if (missing.length) {
+      await this.call(`${API}/${this.id}:batchUpdate`, {
+        method: 'POST',
+        body: JSON.stringify({ requests: missing.map((title) => ({ addSheet: { properties: { title, gridProperties: { frozenRowCount: 1 } } } })) }),
+      });
+    }
+    const data: { range: string; values: unknown[][] }[] = ENTITIES.map((e) => ({ range: `${SCHEMA[e].tab}!A1`, values: [SCHEMA[e].fields.map((f) => f[0])] }));
+    const metaRow = vRow >= 0 ? vRow + 1 : rows.length + 1;
+    data.push({ range: `${META_TAB}!A${metaRow}`, values: [['schemaVersion', String(SCHEMA_VERSION)]] });
+    data.push({ range: `${META_TAB}!A${Math.max(rows.length, metaRow) + 1}`, values: [[`migracao_${from}_${SCHEMA_VERSION}`, `${new Date().toISOString()} · backup ${backupId}`]] });
+    await this.call(`${API}/${this.id}/values:batchUpdate`, { method: 'POST', body: JSON.stringify({ valueInputOption: 'RAW', data }) });
+    return { migrated: true, from, backupId };
+  }
+
   /** Backup privado: cópia completa da planilha no Drive do titular (antes de migrações, por exemplo). */
   async backup(): Promise<string> {
     const token = await this.getToken(false);

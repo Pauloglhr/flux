@@ -73,6 +73,27 @@ describe('sincronização', () => {
   });
 });
 
+describe('migração', () => {
+  it('roda a migração antes de enviar e informa a versão de origem', async () => {
+    const remote = new MemoryRemote();
+    const calls: string[] = [];
+    (remote as unknown as { ensureSchema: () => Promise<unknown> }).ensureSchema = async () => { calls.push('migrar'); return { migrated: true, from: 1, backupId: 'b' }; };
+    const orig = remote.upsert.bind(remote);
+    remote.upsert = async (e, r) => { calls.push('upsert'); return orig(e, r); };
+    const db = await openLocal(dbName());
+    await enqueue(db, 'transactions', [expense()]);
+    const r = await syncOnce(db, remote);
+    expect(calls).toEqual(['migrar', 'upsert']);
+    expect(r.migratedFrom).toBe(1);
+  });
+  it('linha antiga (v1, sem importBatch) é lida com importBatch = null', () => {
+    const header = SCHEMA.transactions.fields.map((f) => f[0]).filter((f) => f !== 'importBatch');
+    const t = expense();
+    const row = toRow('transactions', t as unknown as Record<string, unknown>).slice(0, header.length);
+    expect(fromRow('transactions', header, row)?.importBatch).toBeNull();
+  });
+});
+
 describe('esquema da planilha', () => {
   it('ida e volta preserva tipos, nulos e texto que parece fórmula', () => {
     const t = { ...expense(), description: '=IMPORTXML("x")', essential: null, dueDate: null };

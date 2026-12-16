@@ -58,6 +58,20 @@ Observação: num repositório público, o e-mail de `VITE_ALLOWED_EMAIL` fica v
 - **iPhone (Safari):** Compartilhar → **Adicionar à Tela de Início**.
 - **Desktop (Chrome/Edge):** ícone de instalar na barra de endereço.
 
+## Importar faturas e extratos
+
+Em **Transações → ícone de upload**, ou em **Contas e cartões → fatura → Importar fatura**:
+
+| Banco | Formato |
+|---|---|
+| Nubank | PDF da fatura fechada, CSV exportado pelo app |
+| Banco do Brasil (Ourocard) | PDF da fatura (com ou sem senha) |
+| Qualquer banco | OFX (extrato de conta ou fatura) |
+
+O arquivo é lido no próprio aparelho. Antes de gravar, você revisa cada linha: o que é novo, o que já
+estava lançado, as parcelas que continuam de faturas anteriores e os pagamentos. Reimportar o mesmo
+arquivo não duplica nada, e cada importação pode ser desfeita em **Configurações → Importações**.
+
 ## Backup e restauração
 
 - **Backup no Drive** (Configurações): cria uma cópia completa da planilha no seu Drive.

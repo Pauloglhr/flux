@@ -30,6 +30,7 @@ interface StoreValue {
   findSpreadsheets: () => Promise<{ id: string; name: string }[]>;
   backup: () => Promise<string>;
   canEditExisting: () => boolean;
+  undoImport: (batchId: string) => Promise<number>;
   exportJSON: () => string;
   importJSON: (json: string) => Promise<void>;
 }
@@ -92,7 +93,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       await setMeta(db, 'lastSync', now);
       setData(r.data);
-      const warn = r.invalidRows ? `${r.invalidRows} linha(s) inválida(s) na planilha foram ignoradas.` : r.conflicts ? `${r.conflicts} registro(s) tinham versão mais nova na planilha e foram mantidos de lá.` : null;
+      const warn = r.migratedFrom !== null ? `Planilha atualizada para a versão ${r.migratedFrom + 1}+ do Flux. Uma cópia de segurança foi salva no seu Drive antes.` : r.invalidRows ? `${r.invalidRows} linha(s) inválida(s) na planilha foram ignoradas.` : r.conflicts ? `${r.conflicts} registro(s) tinham versão mais nova na planilha e foram mantidos de lá.` : null;
       setSync({ state: r.stillPending ? 'pendente' : 'sincronizado', pending: r.stillPending, lastSync: now, error: warn });
     } catch (e) {
       const q = await getQueue(db);
@@ -156,6 +157,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [canEditExisting, persist]);
 
   const remove = useCallback(<E extends EntityName>(e: E, ids: string[]) => setDeleted(e, ids, true), [setDeleted]);
+
+  /** Desfaz um lote de importação: exclui (logicamente) só o que ele criou. */
+  const undoImport = useCallback(async (batchId: string) => {
+    const ids = dataRef.current.transactions.filter((t) => t.importBatch === batchId && !t.deletedAt).map((t) => t.id);
+    if (ids.length) await setDeleted('transactions', ids, true);
+    await setDeleted('imports', [batchId], true);
+    return ids.length;
+  }, [setDeleted]);
   const restore = useCallback(<E extends EntityName>(e: E, ids: string[]) => setDeleted(e, ids, false), [setDeleted]);
 
   const signIn = useCallback(async () => {
@@ -230,7 +239,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ready, mode, data, user, spreadsheetId, sync, online,
     needsOnboarding: mode === 'google' && (!user || !spreadsheetId),
     save, remove, restore, syncNow, signIn, signOut, createSpreadsheet, linkSpreadsheet, findSpreadsheets, backup,
-    canEditExisting, exportJSON, importJSON,
+    canEditExisting, exportJSON, importJSON, undoImport,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

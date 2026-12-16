@@ -4,7 +4,8 @@
  */
 import type { EntityName } from '../core/types';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+/** Histórico: v1 = esquema inicial; v2 = coluna importBatch em transacoes + abas regras e importacoes. */
 
 type FieldType = 'string' | 'number' | 'boolean' | 'nullstring' | 'nullboolean';
 type Fields = [name: string, type: FieldType][];
@@ -28,7 +29,8 @@ export const SCHEMA: Record<EntityName, { tab: string; fields: Fields }> = {
     ['categoryId', 'nullstring'], ['accountId', 'nullstring'], ['toAccountId', 'nullstring'], ['cardId', 'nullstring'],
     ['invoiceMonth', 'nullstring'], ['groupId', 'nullstring'], ['installment', 'number'], ['installments', 'number'],
     ['totalAmount', 'number'], ['status', 'string'], ['dueDate', 'nullstring'], ['method', 'string'],
-    ['projectId', 'nullstring'], ['essential', 'nullboolean'], ['notes', 'string']] },
+    ['projectId', 'nullstring'], ['essential', 'nullboolean'], ['notes', 'string'],
+    ['importBatch', 'nullstring']] }, // v2: novos campos sempre no FIM da lista
   projects: { tab: 'projetos', fields: [...BASE,
     ['client', 'string'], ['name', 'string'], ['billing', 'string'], ['fixedAmount', 'number'], ['hours', 'number'],
     ['hourlyRate', 'number'], ['status', 'string'], ['startDate', 'nullstring'], ['dueDate', 'nullstring'],
@@ -39,6 +41,10 @@ export const SCHEMA: Record<EntityName, { tab: string; fields: Fields }> = {
     ['name', 'string'], ['env', 'string'], ['target', 'number'], ['deadline', 'nullstring'], ['priority', 'boolean'], ['kind', 'string']] },
   goalMoves: { tab: 'aportes', fields: [...BASE,
     ['goalId', 'string'], ['date', 'string'], ['amount', 'number']] },
+  rules: { tab: 'regras', fields: [...BASE,
+    ['key', 'string'], ['env', 'string'], ['categoryId', 'string']] },
+  imports: { tab: 'importacoes', fields: [...BASE,
+    ['source', 'string'], ['fileName', 'string'], ['targetId', 'string'], ['invoiceMonth', 'nullstring'], ['created', 'number']] },
 };
 
 export const META_TAB = '_meta';

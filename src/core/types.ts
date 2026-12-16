@@ -82,6 +82,7 @@ export interface Transaction extends Base {
   projectId: string | null;
   essential: boolean | null; // ajuste por lançamento; null = herda da categoria
   notes: string;
+  importBatch: string | null; // lote de importação (PDF/CSV/OFX) que criou o registro
 }
 
 export type ProjectStatus = 'proposta' | 'andamento' | 'concluido' | 'cancelado';
@@ -121,6 +122,22 @@ export interface GoalMove extends Base {
   amount: Cents;
 }
 
+/** Regra aprendida: estabelecimento normalizado → categoria. */
+export interface CategoryRule extends Base {
+  key: string;
+  env: Env;
+  categoryId: string;
+}
+
+/** Lote de importação, para histórico e desfazer. */
+export interface ImportBatch extends Base {
+  source: string;
+  fileName: string;
+  targetId: string; // cartão ou conta
+  invoiceMonth: YearMonth | null;
+  created: number; // lançamentos criados
+}
+
 export interface DataSet {
   accounts: Account[];
   cards: Card[];
@@ -130,13 +147,15 @@ export interface DataSet {
   budgets: Budget[];
   goals: Goal[];
   goalMoves: GoalMove[];
+  rules: CategoryRule[];
+  imports: ImportBatch[];
 }
 
 export type EntityName = keyof DataSet;
-export const ENTITIES: EntityName[] = ['accounts', 'cards', 'categories', 'transactions', 'projects', 'budgets', 'goals', 'goalMoves'];
+export const ENTITIES: EntityName[] = ['accounts', 'cards', 'categories', 'transactions', 'projects', 'budgets', 'goals', 'goalMoves', 'rules', 'imports'];
 
 export function emptyData(): DataSet {
-  return { accounts: [], cards: [], categories: [], transactions: [], projects: [], budgets: [], goals: [], goalMoves: [] };
+  return { accounts: [], cards: [], categories: [], transactions: [], projects: [], budgets: [], goals: [], goalMoves: [], rules: [], imports: [] };
 }
 
 export function alive<T extends Base>(list: T[]): T[] {

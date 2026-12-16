@@ -421,3 +421,32 @@ button.kpi:hover { border-color: var(--line-strong); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* =========================================================== importação */
+.sheet.wide { max-width: 760px; }
+.imp-start { display: flex; flex-direction: column; gap: 12px; }
+.drop { border: 2px dashed var(--line-strong); border-radius: var(--r-lg); padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; background: var(--surface-2); }
+.drop:hover { border-color: var(--text); }
+.pwd label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+.imp-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.imp-head > div:first-child { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.imp-summary { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.imp-summary .chip-s { margin-left: 0; }
+.imp-check { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; border-radius: var(--r-sm); background: var(--lime-soft); margin-bottom: 10px; }
+.imp-check.bad { background: #FBE0DD; color: #8A1F18; }
+[data-theme='escuro'] .imp-check.bad { background: #3D1A17; color: #FF8F86; }
+.imp-list { list-style: none; margin: 0; padding: 0; }
+.imp-list li { border-top: 1px solid var(--line); padding: 8px 0; }
+.imp-list li.off .imp-desc, .imp-list li.off .imp-amt { opacity: .5; }
+.imp-row { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.imp-row input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--text); flex: none; }
+.imp-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.imp-desc { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.imp-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.imp-note { font-size: 12px; color: var(--muted); }
+.imp-amt { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+.imp-cat { margin: 6px 0 0 30px; width: calc(100% - 30px); min-height: 38px !important; padding: 6px 10px !important; font-size: 14px !important; }
+.imp-hist { list-style: none; margin: 0 0 8px; padding: 0; }
+.imp-hist li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.imp-hist li > span { display: flex; flex-direction: column; min-width: 0; }
+.toolbar .icon-btn.bordered { flex: none; }

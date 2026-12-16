@@ -18,11 +18,12 @@ export interface QueuedOp {
 export type LocalDB = IDBPDatabase;
 
 export async function openLocal(name: string): Promise<LocalDB> {
-  return openDB(name, 1, {
+  // v2: novas stores (rules, imports). O upgrade só cria o que falta, sem tocar nos dados existentes.
+  return openDB(name, 2, {
     upgrade(db) {
-      for (const e of ENTITIES) db.createObjectStore(e, { keyPath: 'id' });
-      db.createObjectStore('queue', { keyPath: 'opId' });
-      db.createObjectStore('meta');
+      for (const e of ENTITIES) if (!db.objectStoreNames.contains(e)) db.createObjectStore(e, { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('queue')) db.createObjectStore('queue', { keyPath: 'opId' });
+      if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
     },
   });
 }

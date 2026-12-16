@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pencil, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileUp, Pencil, Plus } from 'lucide-react';
+import { ImportSheet } from './Import';
 import { useStore } from '../data/store';
 import { usePrefs } from '../ui/prefs';
 import { Bar, Empty, Field, Initials, Money, Panel, Sheet, useAction } from '../ui/kit';
@@ -85,6 +86,7 @@ function InvoicePanel({ card, onEdit }: { card: Card; onEdit: (t: Transaction) =
   useEffect(() => setMonth(current), [card.id, current]);
   const inv = invoiceSummary(card, month, data.transactions);
   const [pay, setPay] = useState(false);
+  const [imp, setImp] = useState(false);
   const months = invoiceMonths(card.id, data.transactions);
   const future = months.filter((m) => m > month);
   const futureTotal = future.reduce((s, m) => s + invoiceSummary(card, m, data.transactions).open, 0);
@@ -105,7 +107,11 @@ function InvoicePanel({ card, onEdit }: { card: Card; onEdit: (t: Transaction) =
           {inv.paid > 0 && <span>Pago <Money value={inv.paid} /></span>}
         </div>
       </div>
-      {inv.open > 0 && <button className="btn primary full" onClick={() => setPay(true)}>Registrar pagamento</button>}
+      <div className="btn-row">
+        {inv.open > 0 && <button className="btn primary" onClick={() => setPay(true)}>Registrar pagamento</button>}
+        <button className="btn ghost" onClick={() => setImp(true)}><FileUp size={16} aria-hidden /> Importar fatura</button>
+      </div>
+      <ImportSheet open={imp} onClose={() => setImp(false)} presetCardId={card.id} />
       {inv.items.length === 0 && inv.payments.length === 0 ? <Empty title="Fatura sem lançamentos" /> : (
         <ul className="tx-list">
           {[...inv.items, ...inv.payments].sort((a, b) => b.date.localeCompare(a.date)).map((t) => (

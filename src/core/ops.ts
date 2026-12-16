@@ -22,7 +22,7 @@ export function touch<T extends Base>(rec: T, patch: Partial<T>): T {
 const txDefaults = (): Omit<Transaction, keyof Base | 'kind' | 'env' | 'date' | 'amount' | 'description'> => ({
   categoryId: null, accountId: null, toAccountId: null, cardId: null, invoiceMonth: null, groupId: null,
   installment: 1, installments: 1, totalAmount: 0, status: 'liquidado', dueDate: null, method: 'pix',
-  projectId: null, essential: null, notes: '',
+  projectId: null, essential: null, notes: '', importBatch: null,
 });
 
 export interface SimpleTxInput {

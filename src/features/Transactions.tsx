@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, ArrowLeftRight, CreditCard, Search, SlidersHorizontal, Receipt } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ArrowLeftRight, CreditCard, FileUp, Search, SlidersHorizontal, Receipt } from 'lucide-react';
+import { ImportSheet } from './Import';
 import { useStore } from '../data/store';
 import { usePrefs } from '../ui/prefs';
 import { Bar, Empty, Money, Panel, Segmented } from '../ui/kit';
@@ -54,6 +55,7 @@ export function Transactions({ params, onEdit }: { params: URLSearchParams; onEd
   const [cat, setCat] = useState(params.get('categoria') ?? '');
   const [src, setSrc] = useState(params.get('conta') ?? '');
   const [showFilters, setShowFilters] = useState(!!(params.get('categoria') || params.get('conta')));
+  const [importOpen, setImportOpen] = useState(params.get('importar') === '1');
 
   const list = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -97,7 +99,9 @@ export function Transactions({ params, onEdit }: { params: URLSearchParams; onEd
         <div className="toolbar">
           <div className="search"><Search size={16} aria-hidden /><input aria-label="Buscar lançamentos" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <button className={`icon-btn bordered ${showFilters ? 'on' : ''}`} aria-expanded={showFilters} aria-label="Filtros" onClick={() => setShowFilters((s) => !s)}><SlidersHorizontal size={18} /></button>
+          <button className="icon-btn bordered" aria-label="Importar fatura ou extrato" title="Importar fatura ou extrato (PDF, CSV, OFX)" onClick={() => setImportOpen(true)}><FileUp size={18} /></button>
         </div>
+        <ImportSheet open={importOpen} onClose={() => setImportOpen(false)} />
         <Segmented size="sm" label="Filtrar por tipo" value={filter} onChange={setFilter}
           options={[{ value: 'todos', label: 'Todos' }, { value: 'despesa', label: 'Despesas' }, { value: 'receita', label: 'Receitas' }, { value: 'transferencia', label: 'Transf.' }, { value: 'pendente', label: 'Pendentes' }]} />
         {showFilters && (

@@ -1,6 +1,6 @@
 # STATUS do Flux
 
-Última atualização: 15/12/2026 · versão 0.1.0 (marco "meio-termo")
+Última atualização: 15/12/2026 · versão 0.2.0 (importação de faturas e extratos)
 
 ## Escopo deste marco
 Combinado com o titular: um meio-termo entre o MVP enxuto e a especificação completa, para uso próprio.
@@ -21,13 +21,19 @@ Combinado com o titular: um meio-termo entre o MVP enxuto e a especificação co
 | PIN (PBKDF2, bloqueio progressivo, inatividade, bloqueio manual), modo privacidade | Implementado |
 | Temas claro/escuro, sidebar desktop, navegação inferior mobile | Implementado e conferido em 390 px e 1280 px |
 | Lixeira com desfazer (exclusão lógica), backup JSON, backup no Drive | Implementado |
+| Transições entre módulos (View Transitions, deslize no mobile) | Implementado |
+| **Importação**: PDF Nubank, PDF Banco do Brasil (Ourocard), CSV Nubank, OFX genérico | Implementado; PDFs/CSV **validados com arquivos reais** (dez/2026); OFX só com arquivo sintético |
+| Conciliação: duplicados, parcelas existentes, antecipação, reimportação idempotente, conferência do total | Implementado e testado |
+| Categorias aprendidas por estabelecimento (regras) + palavras-chave | Implementado e testado |
+| Desfazer importação (lote) e histórico em Configurações | Implementado |
+| Migração de esquema v1 → v2 com backup no Drive antes | Implementado e testado (com remoto simulado); **não validado na planilha real** |
 
 ## Fora deste marco (próximos)
 1. Recorrências e assinaturas (geração única por ocorrência, editar esta ou as próximas)
 2. Central de notificações interna (vencimentos, faturas, atrasos, recebimentos pendentes)
 3. Relatórios: comparação entre períodos, médias de 3/6/12 meses, essenciais × não essenciais
 4. Texto livre ("gastei 120 ontem no Nubank em 2x") com prévia editável
-5. Importação de PDF de fatura (precisa de PDFs reais anonimizados dos 4 bancos)
+5. Importação: Itaú e Mercado Pago (aguardando arquivos de exemplo); CSV/OFX de extrato de conta de cada banco
 6. Dívidas/empréstimos e divisão de despesas
 7. Push com o app fechado: exige um servidor para agendar e assinar mensagens; não há no plano gratuito atual
 8. Open Finance: não recomendado (sem opção gratuita viável para pessoa física, sem estudo formal)
@@ -45,8 +51,22 @@ Combinado com o titular: um meio-termo entre o MVP enxuto e a especificação co
   Recebimentos pendentes NÃO entram: aparecem à parte.
 - **Recebimento de projeto**: o id deriva de uma chave gerada ao abrir o formulário, então confirmar duas vezes não duplica.
 
+## Importação: como funciona
+- Tudo é lido no navegador (pdf.js). Arquivo e senha nunca saem do aparelho.
+- Formatos validados com arquivos reais do titular: fatura Nubank (PDF, fechada), fatura Nubank (CSV, aberta), fatura BB Ourocard (PDF).
+  Os arquivos reais NÃO estão no repositório; os testes usam dados sintéticos no mesmo formato.
+- Resultado da validação real: Nubank dez/2026 soma lida = R$ 1.208,12 (igual ao total de compras declarado);
+  BB dez/2026 = R$ 185,97 (igual ao resumo); CSV de jan reconheceu as 9 parcelas que continuam e ajustou a 2/2
+  que veio 1 centavo diferente; reimportar o PDF não criou nada.
+- IDs determinísticos: compra = hash(destino, data, valor, estabelecimento, ocorrência); parcela = hash(cartão,
+  estabelecimento, n, mês da 1ª parcela, valor arredondado) + número da parcela.
+- Pagamentos de fatura vêm desmarcados (podem já ter sido registrados e mexem no saldo da conta).
+- Nubank data as parcelas k>1 pelo início do ciclo, não pela compra: nesses casos a data mostrada é a do ciclo.
+
 ## Testes (executados neste ambiente)
-`npm test`: 42 testes, todos passando (vitest 5, Node 22).
+`npm test`: 63 testes, todos passando (vitest 5, Node 22).
+- Importação: leitores (Nubank PDF/CSV, BB PDF, OFX), valores e datas brasileiros, conciliação, parcelas, antecipação, idempotência, regras de categoria (`tests/import.test.ts`)
+- Migração de esquema e leitura de linhas antigas (`tests/sync.test.ts`)
 - Critérios 1, 2, 3, 4, 7 e 8 da especificação: cobertos em `tests/core.test.ts`
 - Critérios 5 e 6 (fila offline, reabrir, repetir após perda de resposta, outro aparelho): cobertos em `tests/sync.test.ts` com `fake-indexeddb` e um remoto em memória
 - Ida e volta do esquema da planilha, inclusive texto que parece fórmula
@@ -60,6 +80,6 @@ Combinado com o titular: um meio-termo entre o MVP enxuto e a especificação co
 - Larguras de 360, 768 e 1440 px (só 390 e 1280 foram capturadas)
 
 ## Próximo passo
-1. Titular: criar o cliente OAuth (README), preencher `.env.local` e testar login + criação da planilha.
-2. Corrigir o que aparecer na integração real.
-3. Implementar recorrências/assinaturas e a central de notificações interna.
+1. Titular: abrir o app publicado (a planilha migra sozinha para a v2, com backup no Drive) e importar uma fatura real.
+2. Enviar exemplos de Itaú e Mercado Pago, e OFX/CSV de extrato de conta, para novos leitores.
+3. Recorrências/assinaturas e central de notificações interna.

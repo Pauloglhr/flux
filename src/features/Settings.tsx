@@ -84,9 +84,32 @@ export function Settings() {
         </div>
       </Panel>
 
+      <Imports />
       <Categories />
       <PinSetup open={pinOpen} onClose={() => setPinOpen(false)} onDone={() => setPinOn(true)} />
     </div>
+  );
+}
+
+function Imports() {
+  const { data, undoImport } = useStore();
+  const run = useAction();
+  const batches = alive(data.imports).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 15);
+  const target = (id: string) => data.cards.find((c) => c.id === id)?.name ?? data.accounts.find((a) => a.id === id)?.name ?? '—';
+  return (
+    <Panel title="Importações">
+      {batches.length === 0 ? <p className="muted small">Nenhuma importação ainda. Importe faturas em Transações ou na tela do cartão.</p> : (
+        <ul className="imp-hist">
+          {batches.map((b) => (
+            <li key={b.id}>
+              <span><strong>{b.source}</strong><span className="muted small">{b.fileName} · {target(b.targetId)} · {b.created} lançamento(s) · {new Date(b.createdAt).toLocaleDateString('pt-BR')}</span></span>
+              <button className="btn small ghost" onClick={() => { if (confirm(`Desfazer a importação de "${b.fileName}"? Os ${b.created} lançamentos criados por ela vão para a lixeira.`)) void run(async () => { const n = await undoImport(b.id); return n; }, 'Importação desfeita'); }}>Desfazer</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <small className="muted">Desfazer remove só o que a importação criou. Lançamentos manuais e ajustes de valor em parcelas existentes ficam como estão.</small>
+    </Panel>
   );
 }
 

@@ -8,6 +8,8 @@ import { SCHEMA_VERSION } from './schema';
 import { getQueue, removeOps, replaceAll, updateOp, type LocalDB, type QueuedOp } from './db';
 
 export interface Remote {
+  /** Opcional: migra o esquema da planilha antes de sincronizar (com backup prévio). */
+  ensureSchema?(): Promise<{ migrated: boolean; from: number; backupId?: string }>;
   upsert(entity: EntityName, records: Record<string, unknown>[]): Promise<{ written: string[]; conflicts: string[] }>;
   readAll(): Promise<{ data: DataSet; invalidRows: number; schemaVersion: number }>;
 }
@@ -18,9 +20,11 @@ export interface SyncResult {
   conflicts: number;
   invalidRows: number;
   stillPending: number;
+  migratedFrom: number | null;
 }
 
 export async function syncOnce(db: LocalDB, remote: Remote): Promise<SyncResult> {
+  const migration = remote.ensureSchema ? await remote.ensureSchema() : null;
   const queue = await getQueue(db);
   let pushed = 0, conflicts = 0;
   const byEntity = new Map<EntityName, QueuedOp[]>();
@@ -51,7 +55,7 @@ export async function syncOnce(db: LocalDB, remote: Remote): Promise<SyncResult>
     if (i >= 0) list[i] = op.record; else list.push(op.record);
   }
   await replaceAll(db, data);
-  return { data, pushed, conflicts, invalidRows, stillPending: pending.length };
+  return { data, pushed, conflicts, invalidRows, stillPending: pending.length, migratedFrom: migration?.migrated ? migration.from : null };
 }
 
 /** Remoto em memória, usado nos testes e no modo demonstração. */
